@@ -118,7 +118,7 @@ def process_direct_print(stream, column_name_label, column_name_qrcode, font_siz
             fail_count += 1
 
     # Return the success/fail data
-    pass
+    return success_count, fail_count
 
 def process_master_inventory(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
     # Logic to fetch the "Inventory" sheet, merge with CSV, and fire the API payload
@@ -159,4 +159,4 @@ def process_master_inventory(stream, column_name_label, column_name_qrcode, font
             fail_count += 1
 
     # Return the success/fail data
-    pass
+    return success_count, fail_count

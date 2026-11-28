@@ -94,8 +94,44 @@ def process_label_data(inventory_list, filter_ids):
 
     return filtered_df
 
-def process_direct_print(csv_file):
+def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
     # Logic to parse the uploaded CSV and fire the API payload
+
+    success_count = 0
+    fail_count = 0
+
+    csv_reader = csv.reader(stream)
+    filter_ids = [str(row[0]).strip() for row in csv_reader if row]
+
+    if not filter_ids:
+        return render_index_with_error("Uploaded CSV is empty.")
+
+    try:
+        inventory_data = get_inventory_data()
+    except Exception as e:
+        return render_index_with_error(f"Error communicating with Google Sheets API: {str(e)}")
+
+    filtered_df = process_label_data(inventory_data, filter_ids)
+
+    if filtered_df.empty:
+        return render_index_with_error("No matching inventory IDs were found in the Google Sheet.")
+
+    for index, row in filtered_df.iterrows():
+        label_text = row.get(column_name_label)
+        qr_text = row.get(column_name_qrcode)
+
+        if debug_mode:
+                print(f"Processing row {index}: label_text='{label_text}', qr_text='{qr_text}'")  # Debugging output
+                sys.exit(0)  # Stop after first row for debugging
+
+        if pd.notna(label_text) and str(label_text).strip() != "":
+            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_size, label_shape, label_orientation, label_print_colour, label_font_family, label_font_style, label_font_alignment, label_line_spacing, label_qr_size, label_margin_top, label_margin_bottom, label_margin_left, label_margin_right):
+                success_count += 1
+            else:
+                fail_count += 1
+        else:
+            fail_count += 1
+
     # Return the success/fail data
     pass
 

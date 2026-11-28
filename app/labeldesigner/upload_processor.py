@@ -97,6 +97,32 @@ def process_label_data(inventory_list, filter_ids):
 def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
     # Logic to parse the uploaded CSV and fire the API payload
 
+    csv_reader = csv.DictReader(stream)
+
+    if not csv_reader.fieldnames or column_name_label not in csv_reader.fieldnames or column_name_qrcode not in csv_reader.fieldnames:
+            return render_index_with_error(f"Column '{column_name_label}' or '{column_name_qrcode}' not found in the uploaded CSV. Available columns: {', '.join(csv_reader.fieldnames or ['None'])}")
+
+    for row in csv_reader:
+        label_text = row.get(column_name_label)
+        qr_text = row.get(column_name_qrcode)
+
+        #print(f"Processing row: label_text='{label_text}', qr_text='{qr_text}'")  # Debugging output
+        #sys.exit(0)  # Stop after first row for debugging
+
+        if label_text or qr_text and str(label_text).strip() != "" or str(qr_text).strip() != "":
+            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_size, label_shape, label_orientation, label_print_colour, label_font_family, label_font_style, label_font_alignment, label_line_spacing, label_qr_size, label_margin_top, label_margin_bottom, label_margin_left, label_margin_right):
+                success_count += 1
+            else:
+                fail_count += 1
+        else:
+            fail_count += 1
+
+    # Return the success/fail data
+    pass
+
+def process_master_inventory(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
+    # Logic to fetch the "Inventory" sheet, merge with CSV, and fire the API payload
+
     success_count = 0
     fail_count = 0
 
@@ -132,10 +158,5 @@ def process_direct_print(stream, column_name_label, column_name_qrcode, font_siz
         else:
             fail_count += 1
 
-    # Return the success/fail data
-    pass
-
-def process_master_inventory(csv_file):
-    # Logic to fetch the "Inventory" sheet, merge with CSV, and fire the API payload
     # Return the success/fail data
     pass

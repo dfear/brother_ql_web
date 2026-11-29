@@ -87,9 +87,9 @@ def upload():
                            )
 
 @bp.route('/upload/process', methods=['POST'])
-def c():
+def csv_upload_processor():
     def render_index_with_error(error_msg):
-        return render_template('index.html',
+        return render_template('upload.html',
                                error=error_msg,
                                default_col=current_app.config['CSV_UPLOAD_DEFAULT_COLUMN_NAME_LT'],
                                default_col_qrcode=current_app.config['CSV_UPLOAD_DEFAULT_COLUMN_NAME_QRT'],

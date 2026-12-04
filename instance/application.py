@@ -33,7 +33,8 @@ LABEL_DEFAULT_PRINT_COLOUR = 'Black'
 LABEL_DEFAULT_FONT_FAMILY = 'FreeMono'
 LABEL_DEFAULT_FONT_STYLE = 'Regular'
 LABEL_DEFAULT_FONT_SIZE = 50
-LABEL_DEFAULT_FONT_ALIGNMENT = 'Left'
+LABEL_DEFAULT_FONT_ALIGNMENT = 'left' # valid values: "left", "center" or "right"
+
 LABEL_DEFAULT_LINE_SPACING = 100
 LABEL_DEFAULT_QR_SIZE = 6
 #LABEL_DEFAULT_ERROR_CORRECTION = 'L'
@@ -56,6 +57,7 @@ SHEET_NAME = 'inventory'
 GSHEET_DEFAULT_COLUMNS = ['label_text', 'inventory_id', 'specifications']
 
 #PRINTER_URL = "http://printerpi.lan:5000/labeldesigner/api/print"
+PRINTER_URL = "http://127.0.0.1:8013/labeldesigner/api/print"
 
 # ==========================================
 # Default Print Settings (Step 2)

@@ -6,12 +6,24 @@ import gspread
 import pandas as pd
 import numpy as np
 
+from flask import current_app, render_template, request, make_response, flash
+
+from brother_ql.devicedependent import label_type_specs, label_sizes, two_color_support
+from brother_ql.devicedependent import ENDLESS_LABEL, DIE_CUT_LABEL, ROUND_DIE_CUT_LABEL
+
+from . import bp
+from app.utils import convert_image_to_bw, convert_image_to_grayscale, pdffile_to_image, imgfile_to_image, image_to_png_bytes
+from app import FONTS
+
+from .label import SimpleLabel, LabelContent, LabelOrientation, LabelType
+from .printer import PrinterQueue
+
 debug_mode = False  # Set to True to enable debug output
 
 def get_inventory_data():
-    gc = gspread.service_account(filename=config.GSPREAD_JSON_KEY)
-    sheet = gc.open_by_key(config.SPREADSHEET_ID)
-    worksheet = sheet.worksheet(config.SHEET_NAME)
+    gc = gspread.service_account(filename=current_app.config['GSPREAD_JSON_KEY'])
+    sheet = gc.open_by_key(current_app.config['SPREADSHEET_ID'])
+    worksheet = sheet.worksheet(current_app.config['SHEET_NAME'])
     return worksheet.get_all_records()
 
 def process_label_data(inventory_list, filter_ids):
@@ -94,8 +106,13 @@ def process_label_data(inventory_list, filter_ids):
 
     return filtered_df
 
-def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
+def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config):
     # Logic to parse the uploaded CSV and fire the API payload
+
+    success_count = 0
+    fail_count = 0
+
+    print("label size: ", label_config["label_size"])
 
     csv_reader = csv.DictReader(stream)
 
@@ -110,7 +127,7 @@ def process_direct_print(stream, column_name_label, column_name_qrcode, font_siz
         #sys.exit(0)  # Stop after first row for debugging
 
         if label_text or qr_text and str(label_text).strip() != "" or str(qr_text).strip() != "":
-            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_size, label_shape, label_orientation, label_print_colour, label_font_family, label_font_style, label_font_alignment, label_line_spacing, label_qr_size, label_margin_top, label_margin_bottom, label_margin_left, label_margin_right):
+            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_config):
                 success_count += 1
             else:
                 fail_count += 1
@@ -120,7 +137,7 @@ def process_direct_print(stream, column_name_label, column_name_qrcode, font_siz
     # Return the success/fail data
     return success_count, fail_count
 
-def process_master_inventory(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **kwargs):
+def process_master_inventory(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config):
     # Logic to fetch the "Inventory" sheet, merge with CSV, and fire the API payload
 
     success_count = 0
@@ -151,7 +168,7 @@ def process_master_inventory(stream, column_name_label, column_name_qrcode, font
                 sys.exit(0)  # Stop after first row for debugging
 
         if pd.notna(label_text) and str(label_text).strip() != "":
-            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_size, label_shape, label_orientation, label_print_colour, label_font_family, label_font_style, label_font_alignment, label_line_spacing, label_qr_size, label_margin_top, label_margin_bottom, label_margin_left, label_margin_right):
+            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_config):
                 success_count += 1
             else:
                 fail_count += 1
@@ -160,3 +177,34 @@ def process_master_inventory(stream, column_name_label, column_name_qrcode, font
 
     # Return the success/fail data
     return success_count, fail_count
+
+def send_to_printer(label_text, qr_text, font_size, copies, label_type, label_config):
+    params = {
+        'text': label_text,
+        'qrtext': qr_text,
+        'font_family': 'Liberation Mono',
+        'font_style':  label_config["label_font_style"],
+        'font_size':   font_size,
+        'label_size':  label_config["label_size"],
+        'align':       label_config["label_font_alignment"],
+        'orientation': label_config["label_orientation"],
+        'margin_top':    label_config["label_margin_top"],
+        'margin_bottom': label_config["label_margin_bottom"],
+        'margin_left':   label_config["label_margin_left"],
+        'margin_right':  label_config["label_margin_right"],
+        'print_type':    label_type,
+        'qrcode_size':   label_config["label_qr_size"],
+        'qrcode_correction': 'L',
+        'image_bw_threshold': 70,
+        'image_mode': 'grayscale',
+        'print_count': copies,
+        'line_spacing': label_config["label_line_spacing"],
+        'cut_once': 0
+    }
+
+    try:
+        response = requests.get(current_app.config['PRINTER_URL'], params=params)
+        return response.status_code == 200
+    except requests.exceptions.RequestException as e:
+        print(f"Printer connection failed: {e}")
+        return False

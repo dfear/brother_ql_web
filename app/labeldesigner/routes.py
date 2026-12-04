@@ -97,6 +97,7 @@ def csv_upload_processor():
                                default_copies=current_app.config['CSV_UPLOAD_DEFAULT_COPIES'],
                                default_type=current_app.config['CSV_UPLOAD_DEFAULT_LABEL_TYPE'],
                                default_workflow=current_app.config['CSV_UPLOAD_DEFAULT_WORKFLOW'],
+                               default_dpi=DEFAULT_DPI,
                                gsheet_cols=current_app.config['GSHEET_DEFAULT_COLUMNS']
                            )
 
@@ -121,7 +122,7 @@ def csv_upload_processor():
         'label_print_colour' : current_app.config['LABEL_DEFAULT_PRINT_COLOUR'],
         'label_font_family' : current_app.config['LABEL_DEFAULT_FONT_FAMILY'],
         'label_font_style' : current_app.config['LABEL_DEFAULT_FONT_STYLE'],
-        'label_font_alignment' : current_app.config['LABEL_DEFAULT_FONT_ALIGNMENT'],
+        'label_font_alignment' : current_app.config['LABEL_DEFAULT_FONT_ALIGNMENT'].lower(),
         'label_line_spacing' : current_app.config['LABEL_DEFAULT_LINE_SPACING'],
         'label_qr_size' : current_app.config['LABEL_DEFAULT_QR_SIZE'],
         'label_margin_top' : current_app.config['LABEL_DEFAULT_MARGIN_TOP'],
@@ -130,17 +131,22 @@ def csv_upload_processor():
         'label_margin_right' : current_app.config['LABEL_DEFAULT_MARGIN_RIGHT']
     }
 
+    #print(label_config["label_size"])
+
     stream = io.StringIO(file.stream.read().decode("UTF8"), newline=None)
+
+    #success_count = 0
+    #fail_count = 0
 
     # Route to the external logic functions
     try:
         if workflow == 'process_master':
             success_count, fail_count = process_master_inventory(
-                stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **label_config
+                stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config
             )
         elif workflow == 'direct_print':
             success_count, fail_count = process_direct_print(
-                stream, column_name_label, column_name_qrcode, font_size, copies, label_type, **label_config
+                stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config
             )
         else:
             return render_index_with_error("Invalid workflow selected.")
@@ -235,9 +241,9 @@ def create_label_from_request(request):
         'margin_bottom': float(d.get('margin_bottom', 45))/100.,
         'margin_left': float(d.get('margin_left', 35))/100.,
         'margin_right': float(d.get('margin_right', 35))/100.,
-        'qrtext': d.get('qrtext', None),
-        'text': d.get('text', None),
-        'align': d.get('align', 'center'),
+        'qrtext': d.get('qrtext', ''),
+        'text': d.get('text', ''),
+        'align': d.get('align', 'center').lower(),
         'qrcode_size': int(d.get('qrcode_size', 10)),
         'qrcode_correction': d.get('qrcode_correction', 'L'),
         'image_mode': d.get('image_mode', "grayscale"),

@@ -35,4 +35,27 @@ class Config(object):
     LABEL_DEFAULT_MARGIN_LEFT = 35
     LABEL_DEFAULT_MARGIN_RIGHT = 35
 
+    LABEL_DEFAULT_PRINT_COLOUR = ''
+    LABEL_DEFAULT_FONT_ALIGNMENT = 'left'
+    LABEL_DEFAULT_ERROR_CORRECTION = ''
+
     FONT_FOLDER = ''
+
+    # ==========================================
+    # Google Sheets & Printer Configuration
+    # ==========================================
+    GSPREAD_JSON_KEY = ''
+    SPREADSHEET_ID = ''
+    SHEET_NAME = ''
+    GSHEET_DEFAULT_COLUMNS = []
+    PRINTER_URL = ''
+
+    # ==========================================
+    # Default Print Settings (Step 2)
+    # ==========================================
+    CSV_UPLOAD_DEFAULT_WORKFLOW = 'direct_print'  # Sets Option 2 as the default
+    CSV_UPLOAD_DEFAULT_COLUMN_NAME_LT = 'label_text'
+    CSV_UPLOAD_DEFAULT_COLUMN_NAME_QRT = 'inventory_id'
+    CSV_UPLOAD_DEFAULT_FONT_SIZE = 48 # Default font size for labels
+    CSV_UPLOAD_DEFAULT_COPIES = 1
+    CSV_UPLOAD_DEFAULT_LABEL_TYPE = 'qrcode_text' # default for inventory labels

@@ -106,83 +106,95 @@ def process_label_data(inventory_list, filter_ids):
 
     return filtered_df
 
-def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config):
-    # Logic to parse the uploaded CSV and fire the API payload
-
+def _print_label_rows(rows, font_size, copies, label_type, label_config):
+    """Send non-empty label rows to the printer and collect counts and unique errors."""
     success_count = 0
     fail_count = 0
+    errors = []
 
-    print("label size: ", label_config["label_size"])
+    for label_text, qr_text in rows:
+        has_label = label_text is not None and str(label_text).strip() != ""
+        has_qr = qr_text is not None and str(qr_text).strip() != ""
+        if not (has_label or has_qr):
+            fail_count += 1
+            continue
 
+        ok, error_msg = send_to_printer(
+            "" if label_text is None else str(label_text),
+            "" if qr_text is None else str(qr_text),
+            font_size,
+            copies,
+            label_type,
+            label_config,
+        )
+        if ok:
+            success_count += 1
+        else:
+            fail_count += 1
+            if error_msg and error_msg not in errors:
+                errors.append(error_msg)
+
+    return success_count, fail_count, errors
+
+
+def process_direct_print(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config):
+    """Parse an uploaded CSV and send each row directly to the printer API."""
     csv_reader = csv.DictReader(stream)
 
     if not csv_reader.fieldnames or column_name_label not in csv_reader.fieldnames or column_name_qrcode not in csv_reader.fieldnames:
-            return render_index_with_error(f"Column '{column_name_label}' or '{column_name_qrcode}' not found in the uploaded CSV. Available columns: {', '.join(csv_reader.fieldnames or ['None'])}")
+        raise ValueError(
+            f"Column '{column_name_label}' or '{column_name_qrcode}' not found in the uploaded CSV. "
+            f"Available columns: {', '.join(csv_reader.fieldnames or ['None'])}"
+        )
 
-    for row in csv_reader:
-        label_text = row.get(column_name_label)
-        qr_text = row.get(column_name_qrcode)
+    rows = (
+        (row.get(column_name_label), row.get(column_name_qrcode))
+        for row in csv_reader
+    )
+    return _print_label_rows(rows, font_size, copies, label_type, label_config)
 
-        #print(f"Processing row: label_text='{label_text}', qr_text='{qr_text}'")  # Debugging output
-        #sys.exit(0)  # Stop after first row for debugging
-
-        if label_text or qr_text and str(label_text).strip() != "" or str(qr_text).strip() != "":
-            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_config):
-                success_count += 1
-            else:
-                fail_count += 1
-        else:
-            fail_count += 1
-
-    # Return the success/fail data
-    return success_count, fail_count
 
 def process_master_inventory(stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config):
-    # Logic to fetch the "Inventory" sheet, merge with CSV, and fire the API payload
-
-    success_count = 0
-    fail_count = 0
-
+    """Fetch the Google Sheets inventory, merge with CSV IDs, and print matching labels."""
     csv_reader = csv.reader(stream)
     filter_ids = [str(row[0]).strip() for row in csv_reader if row]
 
     if not filter_ids:
-        return render_index_with_error("Uploaded CSV is empty.")
+        raise ValueError("Uploaded CSV is empty.")
 
     try:
         inventory_data = get_inventory_data()
     except Exception as e:
-        return render_index_with_error(f"Error communicating with Google Sheets API: {str(e)}")
+        raise ValueError(f"Error communicating with Google Sheets API: {str(e)}") from e
 
     filtered_df = process_label_data(inventory_data, filter_ids)
 
     if filtered_df.empty:
-        return render_index_with_error("No matching inventory IDs were found in the Google Sheet.")
+        raise ValueError("No matching inventory IDs were found in the Google Sheet.")
 
+    rows = []
     for index, row in filtered_df.iterrows():
         label_text = row.get(column_name_label)
         qr_text = row.get(column_name_qrcode)
 
         if debug_mode:
-                print(f"Processing row {index}: label_text='{label_text}', qr_text='{qr_text}'")  # Debugging output
-                sys.exit(0)  # Stop after first row for debugging
+            print(f"Processing row {index}: label_text='{label_text}', qr_text='{qr_text}'")
+            sys.exit(0)
 
-        if pd.notna(label_text) and str(label_text).strip() != "":
-            if send_to_printer(str(label_text), str(qr_text), font_size, copies, label_type, label_config):
-                success_count += 1
-            else:
-                fail_count += 1
-        else:
-            fail_count += 1
+        rows.append((
+            None if pd.isna(label_text) else label_text,
+            None if pd.isna(qr_text) else qr_text,
+        ))
 
-    # Return the success/fail data
-    return success_count, fail_count
+    return _print_label_rows(rows, font_size, copies, label_type, label_config)
+
 
 def send_to_printer(label_text, qr_text, font_size, copies, label_type, label_config):
+    """Send a single label print request to the printer API and check JSON success."""
     params = {
         'text': label_text,
         'qrtext': qr_text,
-        'font_family': 'Liberation Mono',
+        'font_family': label_config["label_font_family"],
         'font_style':  label_config["label_font_style"],
         'font_size':   font_size,
         'label_size':  label_config["label_size"],
@@ -203,8 +215,27 @@ def send_to_printer(label_text, qr_text, font_size, copies, label_type, label_co
     }
 
     try:
-        response = requests.get(current_app.config['PRINTER_URL'], params=params)
-        return response.status_code == 200
+        response = requests.get(current_app.config['PRINTER_URL'], params=params, timeout=30)
     except requests.exceptions.RequestException as e:
-        print(f"Printer connection failed: {e}")
-        return False
+        error_msg = f"Printer connection failed: {e}"
+        current_app.logger.error(error_msg)
+        return False, error_msg
+
+    if response.status_code != 200:
+        error_msg = f"Printer API returned HTTP {response.status_code}"
+        current_app.logger.error(error_msg)
+        return False, error_msg
+
+    try:
+        payload = response.json()
+    except ValueError:
+        error_msg = "Printer API returned invalid JSON response"
+        current_app.logger.error(error_msg)
+        return False, error_msg
+
+    if not isinstance(payload, dict) or not payload.get('success'):
+        error_msg = (payload.get('message') if isinstance(payload, dict) else None) or "Printer API reported failure"
+        current_app.logger.error("Print failed: %s", error_msg)
+        return False, error_msg
+
+    return True, None

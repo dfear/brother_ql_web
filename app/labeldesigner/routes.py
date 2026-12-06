@@ -141,11 +141,11 @@ def csv_upload_processor():
     # Route to the external logic functions
     try:
         if workflow == 'process_master':
-            success_count, fail_count = process_master_inventory(
+            success_count, fail_count, errors = process_master_inventory(
                 stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config
             )
         elif workflow == 'direct_print':
-            success_count, fail_count = process_direct_print(
+            success_count, fail_count, errors = process_direct_print(
                 stream, column_name_label, column_name_qrcode, font_size, copies, label_type, label_config
             )
         else:
@@ -154,7 +154,7 @@ def csv_upload_processor():
     except Exception as ex:
         return render_index_with_error(str(ex))
 
-    return render_template('upload_result.html', success_count=success_count, fail_count=fail_count)
+    return render_template('upload_result.html', success_count=success_count, fail_count=fail_count, errors=errors)
 
 @bp.route('/api/font/styles', methods=['POST', 'GET'])
 def get_font_styles():

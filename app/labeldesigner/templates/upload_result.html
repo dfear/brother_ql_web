@@ -3,14 +3,27 @@
 {% block app_content %}
 <div class="row">
     <div class="col-md-6">
-        <h2>Processing Complete</h2>
+        <div class="container_upload">
+            <h2>Processing Complete</h2>
 
-        <div class="stats">
-            <p><strong>Successfully printed:</strong> <span class="success">{{ success_count }} labels</span></p>
-            <p><strong>Failed or skipped:</strong> <span class="error">{{ fail_count }} labels</span></p>
+            <div class="stats">
+                <p><strong>Successfully printed:</strong> <span class="success">{{ success_count }} labels</span></p>
+                <p><strong>Failed or skipped:</strong> <span class="error">{{ fail_count }} labels</span></p>
+            </div>
+
+            {% if errors %}
+            <div class="alert alert-danger text-left" role="alert">
+                <strong>Errors:</strong>
+                <ul class="mb-0 pl-3">
+                    {% for err in errors %}
+                    <li>{{ err }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <a href="{{ url_for('labeldesigner.upload') }}" class="button">Print More Labels</a>
         </div>
-
-        <a href="{{ url_for('labeldesigner.upload') }}" class="button">Print More Labels</a>
     </div>
 </div>
 
@@ -18,6 +31,4 @@
 
 {% block javascript %}
 {{ super() }}
-{% include "main.js" %}
-{% include "upload.js" %}
 {% endblock %}

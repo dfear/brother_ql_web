@@ -42,13 +42,12 @@ class Config(object):
     FONT_FOLDER = ''
 
     # ==========================================
-    # Google Sheets & Printer Configuration
+    # Google Sheets Configuration
     # ==========================================
-    GSPREAD_JSON_KEY = ''
+    GSPREAD_JSON_KEY = '' # path to service_account.json
     SPREADSHEET_ID = ''
     SHEET_NAME = ''
     GSHEET_DEFAULT_COLUMNS = []
-    PRINTER_URL = ''
 
     # ==========================================
     # Default Print Settings (Step 2)

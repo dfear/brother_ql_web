@@ -68,6 +68,8 @@ Create a directory called 'instance', a file called 'application.py' and adjust 
     touch /opt/brother_ql_web/instance/application.py
 
 E.g.
+
+```
     """
     User specific application settings
     """
@@ -78,6 +80,7 @@ E.g.
     GSHEET_SHEET_NAME = 'inventory'
     # Default columns to inject ONLY when using the Google Sheets workflow (Option 1)
     GSHEET_DEFAULT_COLUMNS = ['label_text', 'inventory_id', 'specifications']
+```
 
 ### Startup
 

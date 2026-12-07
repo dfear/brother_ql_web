@@ -10,18 +10,36 @@ The web interface is [responsive](https://en.wikipedia.org/wiki/Responsive_web_d
 There's also a screenshot showing [how it looks on a smartphone](./screenshots/Label-Designer_Phone.png)
 
 ### Additional Features
+
 * Print text as QR Code
-    * Add text to QR Code
-    * Change size of QR Code
+  * Add text to QR Code
+  * Change size of QR Code
+  * Sync QRCode Text to Label Text
+    * Toggle on - 'Label text' will be the same as the 'QR Text'.
 * Upload files to print
-    * .pdf, .png and .jpg files
-    * automatically convertion to black/white image
+  * .pdf, .png and .jpg files
+  * automatically convertion to black/white image
 * Change print color for black/white/red labels
 * Print lables multiple times
-    * Cut every label
-    * Cut only after the last label
+  * Cut every label
+  * Cut only after the last label
 * Migrated GUI to Bootstrap 4
 * Make preview for round labels.. round
+* New function:
+  * Upload
+    * Includes support for merging an uploaded csv file with data from a Google Sheets spreadsheet.
+    * Two workflows:
+      * Direct print from CSV file: parses the uploaded csv file, asks for print settings, then sends the labels directly to the configured label printer.
+      * Merge CSV IDs with Goggle Sheets data:  parses the uploaded csv file, asks for print settings, merges the CSV with Google Sheets data, then send the merged labels to the configured label printer.
+    * CSV file example #1:
+      * Column 1 name: inventory_id
+    * CSV file example #2:
+      * Column 1 name: qr_text
+      * Column 2 name: label_text
+    * CSV file notes:
+      * (By default) Column 1 is used for: 'QR Text'.
+      * (By default) Column 2 is used for: 'label text'.
+      * If only one column is specified, the single column with bused for both 'QR Text' and 'label text'.
 
 ### Installation
 
@@ -56,6 +74,10 @@ E.g.
     import logging
     PRINTER_MODEL = 'QL-820NWB'
     PRINTER_PRINTER = 'tcp://192.168.1.33:9100'
+    ...
+    GSHEET_SHEET_NAME = 'inventory'
+    # Default columns to inject ONLY when using the Google Sheets workflow (Option 1)
+    GSHEET_DEFAULT_COLUMNS = ['label_text', 'inventory_id', 'specifications']
 
 ### Startup
 

@@ -1,9 +1,14 @@
 """ User specific application settings """
 import logging
+
+IS_PROD = False
+
 PRINTER_MODEL = 'QL-500'
 """ PRINTER_PRINTER = 'usb://0x04f9:0x2015' """
-PRINTER_PRINTER = 'tcp://127.0.0.1:9100'
-
+if IS_PROD:
+  PRINTER_PRINTER = 'tcp://127.0.0.1:9100'
+else:
+  PRINTER_PRINTER = 'tcp://printerpi.lan:9100'
 """ PRINTER_PRINTER = 'file:///dev/usb/lp1' """
 """ file:///dev/lp/printers/usb-Brother_QL-500_F4Z731433 """
 
@@ -50,8 +55,8 @@ LABEL_DEFAULT_MARGIN_RIGHT = 20
 # Google Sheets Configuration
 # ==========================================
 GSPREAD_JSON_KEY = '~/.config/gspread/service_account.json'
-SPREADSHEET_ID = '1oA2Cnd8MMToabdR3TJZJHx299DMDUZPt5-2LBMPDejQ'
-SHEET_NAME = 'inventory'
+GSHEET_SPREADSHEET_ID = '1oA2Cnd8MMToabdR3TJZJHx299DMDUZPt5-2LBMPDejQ'
+GSHEET_SHEET_NAME = 'inventory'
 # Default columns to inject ONLY when using the Google Sheets workflow (Option 1)
 GSHEET_DEFAULT_COLUMNS = ['label_text', 'inventory_id', 'specifications']
 

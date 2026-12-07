@@ -45,8 +45,8 @@ class Config(object):
     # Google Sheets Configuration
     # ==========================================
     GSPREAD_JSON_KEY = '' # path to service_account.json
-    SPREADSHEET_ID = ''
-    SHEET_NAME = ''
+    GSHEET_SPREADSHEET_ID = ''
+    GSHEET_SHEET_NAME = ''
     GSHEET_DEFAULT_COLUMNS = []
 
     # ==========================================

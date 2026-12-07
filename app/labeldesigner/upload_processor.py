@@ -22,8 +22,8 @@ debug_mode = False  # Set to True to enable debug output
 
 def get_inventory_data():
     gc = gspread.service_account(filename=current_app.config['GSPREAD_JSON_KEY'])
-    sheet = gc.open_by_key(current_app.config['SPREADSHEET_ID'])
-    worksheet = sheet.worksheet(current_app.config['SHEET_NAME'])
+    sheet = gc.open_by_key(current_app.config['GSHEET_SPREADSHEET_ID'])
+    worksheet = sheet.worksheet(current_app.config['GSHEET_SHEET_NAME'])
     return worksheet.get_all_records()
 
 def process_label_data(inventory_list, filter_ids):

@@ -49,15 +49,14 @@ LABEL_DEFAULT_MARGIN_RIGHT = 20
 # ==========================================
 # Google Sheets & Printer Configuration
 # ==========================================
-GSPREAD_JSON_KEY = '/home/dfear/Pickle IT/projects/software/python_gspread/barcode-scanner-master-data/pygsheetstest-382821-9f6534beb8f8.json'
-#GSPREAD_JSON_KEY = '/home/lpr/api_keys/python_gspread/pygsheetstest-382821-9f6534beb8f8.json'
+GSPREAD_JSON_KEY = '~/.config/gspread/service_account.json'
 SPREADSHEET_ID = '1oA2Cnd8MMToabdR3TJZJHx299DMDUZPt5-2LBMPDejQ'
 SHEET_NAME = 'inventory'
 # Default columns to inject ONLY when using the Google Sheets workflow (Option 1)
 GSHEET_DEFAULT_COLUMNS = ['label_text', 'inventory_id', 'specifications']
 
-#PRINTER_URL = "http://printerpi.lan:5000/labeldesigner/api/print"
-PRINTER_URL = "http://127.0.0.1:8013/labeldesigner/api/print"
+PRINTER_URL = "http://printerpi.lan:5000/labeldesigner/api/print"
+#PRINTER_URL = "http://127.0.0.1:8013/labeldesigner/api/print"
 
 # ==========================================
 # Default Print Settings (Step 2)

@@ -6,7 +6,7 @@ import gspread
 import pandas as pd
 import numpy as np
 
-from flask import current_app, render_template, request, make_response, flash
+from flask import current_app, render_template, request, make_response, flash, url_for
 
 from brother_ql.devicedependent import label_type_specs, label_sizes, two_color_support
 from brother_ql.devicedependent import ENDLESS_LABEL, DIE_CUT_LABEL, ROUND_DIE_CUT_LABEL
@@ -215,7 +215,8 @@ def send_to_printer(label_text, qr_text, font_size, copies, label_type, label_co
     }
 
     try:
-        response = requests.get(current_app.config['PRINTER_URL'], params=params, timeout=30)
+        printer_url = url_for('labeldesigner.print_text', _external=True)
+        response = requests.get(printer_url, params=params, timeout=30)
     except requests.exceptions.RequestException as e:
         error_msg = f"Printer connection failed: {e}"
         current_app.logger.error(error_msg)
